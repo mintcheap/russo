@@ -138,6 +138,8 @@ main {
 /* Flashcard */
 .progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .progress .meter { flex: 1; }
+.fastbtn { border: 1.5px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 10px; font: 700 11px/1.2 var(--f-body); letter-spacing: .06em; cursor: pointer; white-space: nowrap; }
+.fastbtn.on { background: var(--cobalt); border-color: var(--cobalt); color: var(--cobalt-ink); }
 .scene { perspective: 1200px; }
 .card { position: relative; width: 100%; min-height: 340px; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.7,.2,1); cursor: pointer; }
 .card.flipped { transform: rotateY(180deg); }
@@ -1439,6 +1441,15 @@ function answer(g) {
   render();
 }
 
+// ---------- Fast mode (auto-advance after answering) ----------
+let fastTimer = null;
+const fastBtn = () => `<button class="fastbtn ${S.settings.fast ? "on" : ""}" id="fast" aria-pressed="${!!S.settings.fast}">FAST MODE</button>`;
+function wireFast(v, ok, next) {
+  clearTimeout(fastTimer);
+  document.getElementById("fast").onclick = () => { S.settings.fast = !S.settings.fast; save(); render(); };
+  if (v.answered && S.settings.fast) fastTimer = setTimeout(() => { if (view === v && v.answered) next(); }, ok ? 700 : 1800);
+}
+
 // ---------- Quiz ----------
 function startQuiz(d, mode, push = true) {
   const pool = d.cards;
@@ -1488,10 +1499,10 @@ function renderQuiz() {
   if (v.answered) {
     const correct = q.dir === "ru" ? esc(c.pt) : `<span lang="ru">${c.ruHtml}</span> <span class="note">(${c.trHtml.replace(/<\/?b>/g, "")})</span>`;
     fb = `<div class="feedback ${v.answered.ok ? "ok" : "no"}">${v.answered.ok ? "Certo!" : "Resposta certa:"} ${v.answered.ok && v.mode === "mc" ? "" : correct}</div>
-      <button class="btn primary" id="next">${v.i + 1 < v.qs.length ? "Seguinte" : "Ver resultado"}</button>`;
+      ${S.settings.fast ? "" : `<button class="btn primary" id="next">${v.i + 1 < v.qs.length ? "Seguinte" : "Ver resultado"}</button>`}`;
   }
   $app.innerHTML = `<div class="view">
-    <div class="progress"><span>${v.i + 1}/${v.qs.length}</span>${meter(v.i, v.i, v.qs.length)}<span>${v.right} certas</span></div>
+    <div class="progress"><span>${v.i + 1}/${v.qs.length}</span>${meter(v.i, v.i, v.qs.length)}<span>${v.right} certas</span>${fastBtn()}</div>
     <div class="prompt">${promptHtml}<button class="iconbtn say" id="sp" aria-label="Ouvir">${SPK}</button></div>
     ${body}${fb}
   </div>`;
@@ -1511,12 +1522,14 @@ function renderQuiz() {
     document.getElementById("tf").onsubmit = e => { e.preventDefault(); if (!ti.value.trim()) return; settle(checkTyped(c, q.dir, ti.value), { val: ti.value }); };
     document.getElementById("skip").onclick = () => settle(false, { val: "" });
   }
-  const n = document.getElementById("next");
-  if (n) n.onclick = () => {
+  const next = () => {
     v.i++; v.answered = null;
     if (v.i >= v.qs.length) view = { name: "done", title: d.title, kind: "quiz", right: v.right, total: v.qs.length, deck: d.id, mode: v.mode };
     render();
   };
+  const n = document.getElementById("next");
+  if (n) n.onclick = next;
+  wireFast(v, v.answered && v.answered.ok, next);
 }
 
 // ---------- Exercises ----------
@@ -1563,11 +1576,11 @@ function renderEx() {
     const right = it.t === "pick" ? optLabel(it.opts[0]) : it.t === "stress" ? ruHtml(it.word) : ruHtml(it.target);
     const tr = it.t === "stress" ? ` <span class="note">(${translit(it.word)})</span>` : "";
     fb = `<div class="feedback ${a.ok ? "ok" : "no"}">${a.ok ? "Certo!" : "Resposta certa:"} ${a.ok && it.t === "pick" ? "" : right + tr}${it.why ? `<div class="why">${esc(acc(it.why))}</div>` : ""}</div>
-      <button class="btn primary" id="next">${v.i + 1 < v.items.length ? "Seguinte" : "Ver resultado"}</button>`;
+      ${S.settings.fast ? "" : `<button class="btn primary" id="next">${v.i + 1 < v.items.length ? "Seguinte" : "Ver resultado"}</button>`}`;
   }
   const hasSay = it.t === "build" || it.t === "stress" ? !!a : (it.say || (a && it.sayAfter));
   $app.innerHTML = `<div class="view">
-    <div class="progress"><span>${v.i + 1}/${v.items.length}</span>${meter(v.i, v.i, v.items.length)}<span>${v.right} certas</span></div>
+    <div class="progress"><span>${v.i + 1}/${v.items.length}</span>${meter(v.i, v.i, v.items.length)}<span>${v.right} certas</span>${fastBtn()}</div>
     <div class="prompt">${prompt}${hasSay && !it.listen ? `<button class="iconbtn say" id="sp" aria-label="Ouvir">${SPK}</button>` : ""}</div>
     ${body}${fb}
   </div>`;
@@ -1588,8 +1601,7 @@ function renderEx() {
   $app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { v.built = v.built.filter(k => k !== +b.dataset.rm); render(); });
   const ch = document.getElementById("check");
   if (ch) ch.onclick = () => { const said = v.built.map(k => it.tiles.find(x => x.k === k).w).join(" "); settle(strip(said) === strip(it.target), {}); };
-  const n = document.getElementById("next");
-  if (n) n.onclick = () => {
+  const next = () => {
     v.i++; v.answered = null; v.built = []; v.played = false;
     if (v.i >= v.items.length) {
       S.ex = S.ex || {}; S.ex[set.id] = Math.max(S.ex[set.id] || 0, v.right); save();
@@ -1597,6 +1609,9 @@ function renderEx() {
     }
     render(); window.scrollTo(0, 0);
   };
+  const n = document.getElementById("next");
+  if (n) n.onclick = next;
+  wireFast(v, a && a.ok, next);
 }
 
 // ---------- Done ----------
