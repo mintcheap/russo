@@ -5,10 +5,10 @@ Flashcards for learning basic Russian from European Portuguese (pt-PT), built as
 **Live app:** https://mintcheap.github.io/russo/
 
 ## Contents
-- 8 exercise sets (~550 exercises, 10 per round): pictures («Что это?», yes/no, «… или …?»), listening (полка/полька, numbers), sounds and stress (tap the stressed syllable, vowel reduction, letter groups, Ъ/Ь), mini-dialogues, family and possession (у меня есть…, Чья это машина?, build the sentence), places and things (пляж, остров, горы…, справа/слева, правый/правая), yesterday and the weather (Что ты делал вчера?, past tense -л/-ла, погода), был / была / было / были (form by gender and number, noun gender, hearing the stress).
-- 15 decks, ~400 cards.
-  - From class (lessons of 17 and 21 July): letters and sounds (letter groups, Ъ and Ь, полка/полька, unstressed О→А and Е→И), first conversation, international words, numbers 1–12, family and possession.
-  - Themes: Cyrillic alphabet, first words (as a child), travelling in Russia, supermarket, restaurant, meeting people, city transport.
+- 11 exercise sets (~640 exercises, 10 per round): pictures («Что это?», yes/no, «… или …?»), listening (полка/полька, numbers), sounds and stress (tap the stressed syllable, vowel reduction, letter groups, Ъ/Ь), mini-dialogues, family and possession (у меня есть…, Чья это машина?, build the sentence), places and things (пляж, остров, горы…, справа/слева, правый/правая), yesterday and the weather (Что ты делал вчера?, past tense -л/-ла, погода), был / была / было / были (form by gender and number, noun gender, hearing the stress), three cases: nominative (Кто? Что?), accusative (Кого? Что?, я вижу машину / брата) and prepositional (Где?, в / на + -е).
+- 18 decks, ~410 cards.
+  - From class (lessons of 17 and 21 July): letters and sounds (letter groups, Ъ and Ь, полка/полька, unstressed О→А and Е→И), first conversation, international words, numbers 1–12, family and possession, places and things, the past tense, был/была/было/были, буря · смерть · предательство, and the nominative, accusative and prepositional cases.
+  - Themes: first words (as a child), travelling in Russia, supermarket, restaurant, meeting people, city transport.
 - Flashcards: tap to flip, swipe right = "Sei", left = "Não sei". Direction RU→PT, PT→RU or mixed.
 - Spaced repetition (simplified SM-2) with a daily review and a cap on new words per day.
 - Recorded Russian audio for every card (normal and slow).
@@ -22,6 +22,13 @@ Flashcards for learning basic Russian from European Portuguese (pt-PT), built as
 3. Make sure the silent switch is off to hear the audio.
 
 Progress is saved on the phone (in the home-screen app's own storage).
+
+## Accounts and sync (Firebase)
+Settings → Conta: sign in with Google or email + password to sync progress between devices (Firebase Auth + Firestore).
+- `sync.js` signs in and keeps `users/{uid}` in Firestore in step with the local copy; `app.html` merges the two (newest version of each card wins, best scores kept, a reset beats older data).
+- `firebase-config.js` holds the Firebase web app settings (null = no accounts).
+- `firestore.rules` must be published in the Firebase console: each account can only read and write its own document.
+- Add `mintcheap.github.io` to Firebase → Authentication → Settings → Authorized domains.
 
 ## Files
 - `app.html` — the whole app (styles, script, vocabulary). Also the source of the Claude artifact version.

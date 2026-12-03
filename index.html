@@ -15,6 +15,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
+<script>window.AZSYNC_EXPECTED = true;</script>
 <title>Azbuka Russo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -233,6 +234,9 @@ main {
 .switch input:checked { background: var(--good); }
 .switch input:checked::after { transform: translateX(20px); }
 .note { font-size: 13px; color: var(--muted); }
+.acc { display: grid; gap: 10px; }
+.acc input { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.linkbtn { border: 0; background: none; color: var(--cobalt); font-size: 14px; padding: 4px 0; justify-self: start; text-decoration: underline; }
 .danger { color: var(--miss); }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
 
@@ -254,41 +258,6 @@ main {
 // ---------- Vocabulary: ru | pt | example (opt) | transliteration override (opt) ----------
 // In Russian text, ' after a vowel marks the stressed syllable.
 const DECKS = [
-{ id: "abc", glyph: "Аа", title: "Alfabeto cirílico", scene: "As 33 letras, o som de cada uma e uma palavra para a praticar.", alpha: true, data: `
-А а | "a" como em "pá" | арбу'з — melancia | a
-Б б | "b" como em "bola" | банк — banco | b
-В в | "v" como em "vaca" | вода' — água | v
-Г г | "g" como em "gato" (sempre duro) | газе'та — jornal | g
-Д д | "d" como em "dado" | дом — casa | d
-Е е | "ie" como em "fiel"; átono soa quase a "i" | е'хать — ir (de transporte) | ie
-Ё ё | "io" como em "iogurte" (sempre tónico) | ёлка — pinheiro de Natal | io
-Ж ж | "j" como em "já" | журна'л — revista | j
-З з | "z" como em "zero" | зонт — guarda-chuva | z
-И и | "i" como em "vi" | и'мя — nome | i
-Й й | "i" curto, como em "pai" | чай — chá | i
-К к | "k" como em "casa" | кот — gato | k
-Л л | "l" como em "lado" | ла'мпа — candeeiro | l
-М м | "m" como em "mão" | ма'ма — mãe | m
-Н н | "n" como em "nó" | нос — nariz | n
-О о | "o" quando tónico, "a" quando átono | окно' — janela | o
-П п | "p" como em "pai" | парк — parque | p
-Р р | "r" vibrante, como em "caro" | ры'ба — peixe | r
-С с | "s" como em "sapo" (nunca "z") | сок — sumo | s
-Т т | "t" como em "tu" | торт — bolo | t
-У у | "u" como em "uva" | у'тро — manhã | u
-Ф ф | "f" como em "faca" | фо'то — fotografia | f
-Х х | "kh", som rouco da garganta | хлеб — pão | kh
-Ц ц | "ts" como em "tsé-tsé" | цирк — circo | ts
-Ч ч | "tch" como em "tchau" | чай — chá | tch
-Ш ш | "ch" como em "chave" | шко'ла — escola | ch
-Щ щ | "ch" longo e suave | щи — sopa de couve | chtch
-Ъ ъ | sinal duro: sem som, separa sílabas | подъе'зд — entrada do prédio | —
-Ы ы | "i" fechado, dito com a língua recuada | сыр — queijo | y
-Ь ь | sinal brando: amolece a consoante antes | соль — sal | '
-Э э | "é" aberto como em "pé" | э'то — isto | e
-Ю ю | "iu" como em "Iuri" | юг — sul | iu
-Я я | "ia" como em "Mia" | я'блоко — maçã | ia
-`},
 { id: "sounds", section: "aula", glyph: "Ъ Ь", title: "Letras e sons", scene: "Os quatro grupos de letras, os sinais Ъ e Ь e as vogais átonas, como na aula.", data: `
 А К М О Т | amigos verdadeiros: parecem e soam como em português | | a k m o t
 С Р В Х Н У Е | amigos falsos: parecem letras latinas, mas soam s, r, v, kh, n, u, ie | | s r v kh n u ie
@@ -311,6 +280,7 @@ const DECKS = [
 метро' | metro | e átono soa a "i": [митро']
 теа'тр | teatro | e átono soa a "i": [тиа'тр]
 Петербу'рг | São Petersburgo | e átono soa a "i" | pitirbUrk
+сто'ит | custa 💰 | ско'лько сто'ит? — quanto custa? · ≠ стои'т 🧍 está de pé
 `},
 { id: "talk", section: "aula", glyph: "Кто?", title: "Primeira conversa", scene: "Cumprimentas, agradeces, pedes desculpa e perguntas o que é cada coisa.", data: `
 приве'т! я Марк | olá! sou o Mark
@@ -456,6 +426,7 @@ const DECKS = [
 э'то о'стров и'ли пляж? | é uma ilha ou uma praia?
 в Ме'ксике есть океа'н и го'ры | no México há oceano e montanhas
 у меня' есть часы' | tenho um relógio
+стои'т | está de pé, fica de pé 🧍 | ма'ма стои'т спра'ва — a mãe está de pé à direita · ≠ сто'ит 💰 custa
 `},
 { id: "past", section: "aula", glyph: "Вчера", title: "Ontem e o tempo", scene: "Contar o que fizeste ontem e hoje (passado em -л / -ла) e falar do tempo.", data: `
 пого'да | o tempo (meteorologia)
@@ -496,6 +467,116 @@ const DECKS = [
 вчера' была' хоро'шая пого'да | ontem esteve bom tempo | пого'да é feminino → была' | ftcherA bylA kharOchaia pagOda
 где бы'ли де'ти? | onde estavam as crianças?
 часы' бы'ли до'ма | o relógio estava em casa | часы' é plural → бы'ли
+`},
+{ id: "drama", section: "aula", glyph: "Буря", title: "Буря, смерть, предательство", scene: "Palavras fortes: tempestade, morte e traição.", data: `
+бу'ря | tempestade | вчера' была' бу'ря — ontem houve uma tempestade (feminino, -я)
+смерть | morte | feminino, termina em -ь: э'та смерть
+сме'рти | mortes · da morte | plural de смерть; também «da morte»: страх сме'рти — medo da morte
+преда'тельство | traição | neutro, termina em -о
+сме'рти и преда'тельство | mortes e traição
+я ви'жу бу'рю | vejo a tempestade | acusativo: бу'ря → бу'рю
+`},
+{ id: "nom", section: "aula", glyph: "Кто?", title: "Номинатив (Кто? Что?)", scene: "O nominativo: a forma do dicionário, para quem ou o que faz a ação. Responde a «Кто?» e «Что?».", data: `
+номинати'в | nominativo | responde a кто? (quem?) e что? (o quê?) | naminatIf
+кто? | quem? | para pessoas e animais: Кто э'то? — Э'то брат.
+что? | o quê? | para coisas: Что э'то? — Э'то маши'на. | chto
+Кто э'то? — Э'то ма'ма. | Quem é? — É a mãe. | ма'ма está no nominativo (forma do dicionário)
+Что э'то? — Э'то о'стров. | O que é? — É uma ilha.
+Ма'ма до'ма. | A mãe está em casa. | quem está em casa? ма'ма → nominativo
+Брат чита'ет. | O irmão lê. | quem lê? брат
+Маши'на спра'ва. | O carro está à direita. | o quê está à direita? маши'на
+Вчера' была' бу'ря. | Ontem houve uma tempestade. | o quê houve? бу'ря
+Часы' до'ма. | O relógio está em casa. | часы' é plural, mas também é nominativo
+`},
+{ id: "acc", section: "aula", glyph: "Кого?", title: "Аккузатив (Кого? Что?)", scene: "O acusativo: o complemento direto, quem ou o que vês, amas, lês. Responde a «Кого?» e «Что?».", data: `
+аккузати'в | acusativo (complemento direto) | responde a кого'? (quem?) e что? (o quê?) | akuzatIf
+кого'? | quem? (complemento: pessoa, animal) | Кого' ты ви'дишь? — quem vês? | kavO
+я ви'жу | eu vejo | ты ви'дишь — tu vês
+я люблю' | eu amo / gosto de | ты лю'бишь — tu amas
+я чита'ю | eu leio
+Я ви'жу маши'ну. | Vejo o carro. | feminino -а → -у: маши'на → маши'ну
+Я люблю' ма'му. | Amo a mãe. | -а → -у: ма'ма → ма'му
+Я ви'жу бу'рю. | Vejo a tempestade. | -я → -ю: бу'ря → бу'рю
+Я чита'ю кни'гу. | Leio um livro. | кни'га → кни'гу
+Я ви'жу бра'та. | Vejo o irmão. | masculino vivo (pessoa, animal): + а → брат → бра'та
+Я люблю' па'пу. | Amo o pai. | па'па termina em -а, por isso -у: па'пу
+Я ви'жу дом. | Vejo a casa. | masculino coisa: fica igual
+Я ви'жу окно'. | Vejo a janela. | neutro: fica igual
+Я ви'жу о'стров. | Vejo a ilha. | masculino coisa: fica igual
+Я ви'жу смерть. | Vejo a morte. | feminino em -ь: fica igual
+Кого' ты лю'бишь? — Я люблю' ма'му. | Quem amas? — Amo a mãe.
+Что ты ви'дишь? — Я ви'жу го'ры. | O que vês? — Vejo as montanhas. | plural de coisas: fica igual
+`},
+{ id: "prep", section: "aula", glyph: "Где?", title: "Препозитив (Где?)", scene: "O preposicional (предложный падеж): onde está alguém ou alguma coisa. Com в ou на, e quase sempre termina em -е.", data: `
+препозити'в | preposicional | também se diz предло'жный паде'ж; responde a где? (onde?) | prepazitIf
+где? | onde? | Где ма'ма? — onde está a mãe?
+в | em (dentro de) | в Москве' — em Moscovo | v
+на | em / sobre (superfície, lugar aberto, evento) | на пля'же — na praia | na
+в до'ме | em casa (dentro do edifício) | дом → в до'ме: consoante + е
+в Москве' | em Moscovo | Москва' → в Москве': -а → -е
+в шко'ле | na escola | шко'ла → в шко'ле
+в Росси'и | na Rússia | Росси'я → в Росси'и: -ия → -ии
+в Ме'ксике | no México | Ме'ксика → в Ме'ксике
+на пля'же | na praia | пляж → на пля'же
+на о'строве | na ilha | о'стров → на о'строве
+на рабо'те | no trabalho | рабо'та → на рабо'те
+в метро' | no metro | метро' não muda (palavra estrangeira em -о)
+до'ма | em casa | exceção: sem в, já quer dizer «onde» | dOma
+Где ма'ма? — Ма'ма на рабо'те. | Onde está a mãe? — A mãe está no trabalho.
+Я живу' в Москве'. | Vivo em Moscovo.
+Мы бы'ли на пля'же. | Estivemos na praia.
+`},
+{ id: "res", section: "aula", glyph: "Хочу", title: "Хочу, река, золото", scene: "Querer (хочу, хотел), a natureza (rio, oceano, montanhas) e as riquezas da terra: petróleo, gás, ouro, cobre e prata.", data: `
+хочу' | quero | я хочу' чай — quero chá
+хоте'л | queria (ele / eu, homem) | я хоте'л — eu queria (homem); passado em -л
+хоте'ла | queria (ela / eu, mulher) | я хоте'ла — eu queria (mulher); passado em -ла
+река' | rio | на реке' — no rio
+океа'н | oceano | Ти'хий океа'н — oceano Pacífico
+го'ры | montanhas | uma montanha: гора'
+нефть | petróleo | feminino, termina em -ь
+газ | gás
+зо'лото | ouro | neutro, termina em -о
+медь | cobre | feminino, termina em -ь
+серебро' | prata | neutro, termina em -о
+Я хочу' ви'деть океа'н. | Quero ver o oceano.
+Я хоте'л жить в гора'х. | Eu queria viver nas montanhas.
+В Росси'и есть нефть и газ. | Na Rússia há petróleo e gás.
+зо'лото, серебро' и медь | ouro, prata e cobre
+`},
+{ id: "colors", section: "aula", glyph: "Цвет", title: "Цвета (cores)", scene: "Amarelo, roxo, vermelho, azul, verde… e como a cor muda com o género: красный дом, красная машина, красное вино.", data: `
+цвет | cor | како'й цвет? — que cor? | tsvet
+-ый · -ая · -ое · -ые | masculino · feminino · neutro · plural | кра'сный дом, кра'сная маши'на, кра'сное вино', кра'сные часы' | -yi · -aia · -aie · -yie
+жёлтый | amarelo 🟨 | жёлтая ро'за — rosa amarela
+фиоле'товый | roxo, violeta 🟪 | фиоле'товая ру'чка — caneta roxa
+кра'сный | vermelho 🟥 | кра'сное вино' — vinho tinto
+си'ний | azul (escuro) 🟦 | си'няя маши'на, си'нее мо'ре — carro azul, mar azul
+голубо'й | azul claro, azul-celeste 🩵 | голубо'е не'бо — céu azul
+зелёный | verde 🟩 | зелёный чай — chá verde
+ора'нжевый | laranja (cor) 🟧 | ора'нжевая маши'на — carro cor de laranja
+кори'чневый | castanho 🟫 | кори'чневый стол — mesa castanha
+чёрный | preto ⬛ | чёрный ко'фе — café sem leite
+бе'лый | branco ⬜ | бе'лое вино' — vinho branco
+се'рый | cinzento 🩶 | се'рый дом — casa cinzenta
+ро'зовый | cor-de-rosa 🩷 | ро'зовая ро'за — rosa cor-de-rosa
+Кака'я маши'на? — Кра'сная. | Que carro? — O vermelho.
+У меня' есть чёрная ко'шка. | Tenho uma gata preta.
+`},
+{ id: "compass", section: "aula", glyph: "С·Ю", title: "Север, юг, восток, запад", scene: "Os pontos cardeais: norte, sul, leste e oeste. Onde fica? На севере, на юге, на востоке, на западе.", data: `
+се'вер | norte ⬆️ | на се'вере — no norte
+юг | sul ⬇️ | на ю'ге — no sul
+восто'к | leste, este ➡️ | на восто'ке — no leste
+за'пад | oeste ⬅️ | на за'паде — no oeste
+на се'вере | no norte | preposicional: се'вер → на се'вере (sempre на)
+на ю'ге | no sul | юг → на ю'ге
+на восто'ке | no leste | восто'к → на восто'ке
+на за'паде | no oeste | за'пад → на за'паде
+се'верный | do norte | Се'верный по'люс — Polo Norte
+ю'жный | do sul | Ю'жная Аме'рика — América do Sul
+восто'чный | do leste, oriental | Восто'чная Евро'па — Europa de Leste
+за'падный | do oeste, ocidental | За'падная Евро'па — Europa Ocidental
+Москва' на за'паде Росси'и. | Moscovo fica no oeste da Rússia.
+Португа'лия на за'паде Евро'пы. | Portugal fica no oeste da Europa.
+Со'лнце встаёт на восто'ке. | O sol nasce a leste.
 `},
 { id: "kids", glyph: "Мама", title: "Primeiras palavras", scene: "És uma criança pequena a aprender as tuas primeiras palavras.", data: `
 ма'ма | mãe
@@ -550,7 +631,7 @@ const DECKS = [
 такси' | táxi
 по'мощь | ajuda
 помоги'те! | socorro!
-ско'лько сто'ит? | quanto custa?
+ско'лько сто'ит? | quanto custa? | сто'ит 💰 custa ≠ стои'т 🧍 está de pé
 мо'жно? | posso? / é possível?
 да, коне'чно | sim, claro | | da, kaniEchna
 сего'дня | hoje | | sivOdnia
@@ -580,7 +661,7 @@ const DECKS = [
 са'хар | açúcar
 соль | sal
 мне ну'жно... | preciso de...
-ско'лько э'то сто'ит? | quanto custa isto?
+ско'лько э'то сто'ит? | quanto custa isto? | сто'ит 💰 custa ≠ стои'т 🧍 está de pé
 ка'сса | caixa
 паке'т | saco
 ка'рта | cartão
@@ -719,6 +800,8 @@ function audioKey(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { 
 const trOverride =s => esc(s).replace(/[AEIOUY]/g, v => `<b>${v.toLowerCase()}</b>`);
 
 // ---------- Build cards ----------
+// Words whose meaning changes with the stress: the spoken text keeps the stress mark so the voice says the right one.
+const HOMOGRAPH = /^стоит$/i;
 const CARDS = {};
 DECKS.forEach(d => {
   d.cards = d.data.trim().split("\n").map(line => {
@@ -728,7 +811,7 @@ DECKS.forEach(d => {
     card.ruHtml = esc(acc(ru));
     card.trHtml = d.alpha ? esc(tr) : (tr ? trOverride(tr) : translit(ru));
     const exWord = strip(ex.split(" — ")[0]);
-    card.say = d.alpha ? ("ЪЬ".includes(ru[0]) ? exWord : ru[0] + ". " + exWord) : strip(ru).replace(/\.\.\./g, "");
+    card.say = HOMOGRAPH.test(strip(ru)) ? ru.replace(/'/g, "́") : d.alpha ? ("ЪЬ".includes(ru[0]) ? exWord : ru[0] + ". " + exWord) : strip(ru).replace(/\.\.\./g, "");
     CARDS[id] = card;
     return card;
   });
@@ -801,6 +884,13 @@ function poolSounds() {
   SIGNS.forEach(([w, sign, pt]) => { const full = w.replace("_", sign);
     items.push({ t: "pick", ask: `Que sinal falta? (${pt})`, q: w.replace("_", "…"), ru: false, opts: sign === "ъ" ? ["ъ", "ь", "nada"] : sign === "ь" ? ["ь", "ъ", "nada"] : ["nada", "ь", "ъ"],
       sayAfter: strip(full), why: `${full} — ${pt}` }); });
+  const STOIT = "сто'ит 💰 = custa (acento no о) · стои'т 🧍 = está de pé (acento no и)";
+  [["Como se diz «quanto custa?»", "Ско'лько сто'ит?", "Ско'лько стои'т?"],
+   ["Qual quer dizer «custa» 💰?", "сто'ит", "стои'т"],
+   ["Qual quer dizer «está de pé» 🧍?", "стои'т", "сто'ит"],
+   ["«Quanto custa isto?» Ско'лько э'то …?", "сто'ит", "стои'т"],
+   ["«A mãe está de pé à direita.» Ма'ма … спра'ва.", "стои'т", "сто'ит"]].forEach(([ask, a, b], i) =>
+    items.push({ t: "pick", ask, opts: [a, b], sayAfter: a.replace(/'/g, "́"), why: STOIT }));
   return items;
 }
 const DIALOGS = [
@@ -940,6 +1030,92 @@ function poolByl() {
   BYL_BUILD.forEach(([pt, target, extra]) => items.push({ t: "build", ask: pt, target, extra, say: strip(target), why: "" }));
   return items;
 }
+const NOM_KTO = [["ма'ма", "кто"], ["брат", "кто"], ["кот", "кто"], ["актёр", "кто"], ["Ле'ра", "кто"], ["маши'на", "что"], ["о'стров", "что"], ["бу'ря", "что"], ["смерть", "что"], ["преда'тельство", "что"], ["часы'", "что"], ["окно'", "что"]];
+const NOM_SUBJ = [["… до'ма.", "Ма'ма", ["Ма'му", "Ма'ме"], "Quem está em casa? Sujeito → nominativo: ма'ма"], ["… чита'ет.", "Брат", ["Бра'та", "Бра'те"], "Quem lê? Sujeito → nominativo: брат"],
+  ["Вчера' была' …", "бу'ря.", ["бу'рю.", "бу'ре."], "O quê houve? Sujeito → nominativo: бу'ря"], ["… спра'ва.", "Маши'на", ["Маши'ну", "Маши'не"], "O quê está à direita? Sujeito → nominativo: маши'на"],
+  ["Э'то …", "кни'га.", ["кни'гу.", "кни'ге."], "Depois de «Э'то» usa-se o nominativo."], ["Где …?", "па'па", ["па'пу", "па'пе"], "Onde está quem? Sujeito → nominativo: па'па"]];
+const NOM_BUILD = [["A mãe está em casa.", "Ма'ма до'ма.", "ма'му"], ["Ontem houve uma tempestade.", "Вчера' была' бу'ря.", "бу'рю"], ["O carro está à direita.", "Маши'на спра'ва.", "маши'ну"], ["Quem é? É o irmão.", "Кто э'то? Э'то брат.", "что"]];
+const ACC = [["Я ви'жу …", "маши'ну", ["маши'на", "маши'не"], "маши'на → маши'ну: feminino -а → -у"], ["Я люблю' …", "ма'му", ["ма'ма", "ма'ме"], "ма'ма → ма'му: -а → -у"],
+  ["Я ви'жу …", "бу'рю", ["бу'ря", "бу'ре"], "бу'ря → бу'рю: -я → -ю"], ["Я чита'ю …", "кни'гу", ["кни'га", "кни'ге"], "кни'га → кни'гу: -а → -у"],
+  ["Я ви'жу …", "бра'та", ["брат", "бра'те"], "брат é uma pessoa (masculino vivo): + а → бра'та"], ["Я люблю' …", "па'пу", ["па'па", "па'пе"], "па'па termina em -а: -а → -у"],
+  ["Я ви'жу …", "дом", ["до'ма", "до'ме"], "дом é uma coisa masculina: fica igual"], ["Я ви'жу …", "окно'", ["окна'", "окну'"], "окно' é neutro: fica igual"],
+  ["Я ви'жу …", "смерть", ["сме'рти", "сме'рте"], "смерть é feminino em -ь: fica igual"], ["Я ви'жу …", "о'стров", ["о'строва", "о'строве"], "о'стров é uma coisa masculina: fica igual"],
+  ["Я люблю' …", "Ле'ру", ["Ле'ра", "Ле'ре"], "Ле'ра → Ле'ру: -а → -у"], ["Я ви'жу …", "Ма'рка", ["Марк", "Ма'рке"], "Марк é uma pessoa: + а → Ма'рка"],
+  ["Я ем …", "шокола'д", ["шокола'да", "шокола'де"], "шокола'д é uma coisa masculina: fica igual"], ["Я ви'жу …", "го'ры", ["гор", "гора'х"], "plural de coisas: fica igual"]];
+const ACC_Q = [["… ты ви'дишь? — Я ви'жу бра'та.", "Кого'", "брат é uma pessoa → кого'?"], ["… ты ви'дишь? — Я ви'жу маши'ну.", "Что", "маши'на é uma coisa → что?"],
+  ["… ты лю'бишь? — Я люблю' ма'му.", "Кого'", "ма'ма é uma pessoa → кого'?"], ["… ты чита'ешь? — Я чита'ю кни'гу.", "Что", "кни'га é uma coisa → что?"], ["… ты ви'дишь? — Я ви'жу бу'рю.", "Что", "бу'ря é uma coisa → что?"]];
+const ACC_BUILD = [["Vejo o carro.", "Я ви'жу маши'ну.", "маши'на"], ["Amo a mãe.", "Я люблю' ма'му.", "ма'ма"], ["Vejo a tempestade.", "Я ви'жу бу'рю.", "бу'ря"], ["Vejo o irmão.", "Я ви'жу бра'та.", "брат"], ["Leio um livro.", "Я чита'ю кни'гу.", "кни'га"], ["Quem amas?", "Кого' ты лю'бишь?", "Кто"]];
+const PREP = [["Ма'ма в …", "Москве'", ["Москва'", "Москву'"], "Москва' → в Москве': -а → -е"], ["Брат в …", "шко'ле", ["шко'ла", "шко'лу"], "шко'ла → в шко'ле: -а → -е"],
+  ["Мы на …", "пля'же", ["пляж", "пля'жа"], "пляж → на пля'же: consoante + е"], ["Па'па на …", "рабо'те", ["рабо'та", "рабо'ту"], "рабо'та → на рабо'те: -а → -е"],
+  ["Я живу' в …", "Росси'и", ["Росси'я", "Росси'е"], "Росси'я → в Росси'и: -ия → -ии"], ["Они' на …", "о'строве", ["о'стров", "о'строва"], "о'стров → на о'строве: consoante + е"],
+  ["Ко'шка в …", "до'ме", ["дом", "до'ма"], "дом → в до'ме: consoante + е"], ["Мы в …", "метро'", ["метре'", "метра'"], "метро' não muda"], ["Океа'н в …", "Ме'ксике", ["Ме'ксика", "Ме'ксику"], "Ме'ксика → в Ме'ксике"]];
+const PREP_VNA = [["… Москве'", "в", "cidade → в"], ["… пля'же", "на", "praia (lugar aberto) → на"], ["… шко'ле", "в", "dentro do edifício → в"], ["… рабо'те", "на", "на рабо'те é uma expressão fixa"],
+  ["… о'строве", "на", "ilha → на"], ["… Росси'и", "в", "país → в"], ["… метро'", "в", "dentro do metro → в"], ["… бо'ксе", "на", "evento ou atividade → на"]];
+const PREP_BUILD = [["Vivo em Moscovo.", "Я живу' в Москве'.", "на"], ["Onde está a mãe? No trabalho.", "Где ма'ма? На рабо'те.", "в"], ["Estivemos na praia.", "Мы бы'ли на пля'же.", "пляж"], ["O irmão está na escola.", "Брат в шко'ле.", "шко'ла"]];
+const CASE_Q = [["Я ви'жу бу'рю.", "Кого? Что? (acusativo)", "vejo o quê? → complemento direto"], ["Ма'ма на рабо'те.", "Где? (preposicional)", "onde está? → в / на + -е"],
+  ["Вчера' была' бу'ря.", "Кто? Что? (nominativo)", "o quê houve? → sujeito"], ["Я люблю' ма'му.", "Кого? Что? (acusativo)", "amo quem? → complemento direto"],
+  ["Мы в Москве'.", "Где? (preposicional)", "onde estamos?"], ["Брат чита'ет.", "Кто? Что? (nominativo)", "quem lê? → sujeito"]];
+const CASES = ["Кто? Что? (nominativo)", "Кого? Что? (acusativo)", "Где? (preposicional)"];
+const caseMix = () => CASE_Q.map(([q, a, why]) => ({ t: "pick", ask: "Este caso responde a que pergunta?", q, ru: false, opts: [a, ...CASES.filter(x => x !== a)], say: strip(q), why }));
+const formPicks = (list, ask) => list.map(([q, a, wrong, why]) => ({ t: "pick", ask, q, opts: [a, ...wrong], sayAfter: strip(q.includes("…") ? q.replace("…", a) : a), why }));
+const builds = list => list.map(([pt, target, extra]) => ({ t: "build", ask: pt, target, extra, say: strip(target), why: "" }));
+function poolNom() {
+  return [...NOM_KTO.map(([w, a]) => ({ t: "pick", ask: "Pergunta-se «Кто?» ou «Что?»", q: w, opts: a === "кто" ? ["Кто?", "Что?"] : ["Что?", "Кто?"], say: strip(w), why: a === "кто" ? "pessoa ou animal → кто?" : "coisa → что?" })),
+    ...formPicks(NOM_SUBJ, "Escolhe a forma certa (nominativo)"), ...builds(NOM_BUILD), ...caseMix()];
+}
+function poolAcc() {
+  return [...formPicks(ACC, "Escolhe a forma certa (acusativo)"),
+    ...ACC_Q.map(([q, a, why]) => ({ t: "pick", ask: "Кого'? ou Что?", q, opts: a === "Кого'" ? ["Кого'", "Что"] : ["Что", "Кого'"], sayAfter: strip(q.replace("…", a)), why })),
+    ...builds(ACC_BUILD), ...caseMix()];
+}
+function poolPrep() {
+  return [...formPicks(PREP, "Onde? Escolhe a forma certa (preposicional)"),
+    ...PREP_VNA.map(([q, a, why]) => ({ t: "pick", ask: "в ou на?", q, opts: a === "в" ? ["в", "на"] : ["на", "в"], sayAfter: strip(q.replace("…", a)), why })),
+    ...builds(PREP_BUILD), ...caseMix()];
+}
+const COLORS = [["🟨", "жёлтый", "amarelo"], ["🟪", "фиоле'товый", "roxo"], ["🟥", "кра'сный", "vermelho"], ["🟦", "си'ний", "azul (escuro)"], ["🩵", "голубо'й", "azul claro"], ["🟩", "зелёный", "verde"],
+  ["🟧", "ора'нжевый", "laranja"], ["🟫", "кори'чневый", "castanho"], ["⬛", "чёрный", "preto"], ["⬜", "бе'лый", "branco"], ["🩶", "се'рый", "cinzento"], ["🩷", "ро'зовый", "cor-de-rosa"]];
+// [noun, gender, color stem, endings by gender]: hard -ый/-ая/-ое/-ые, си'ний soft -ий/-яя/-ее/-ие, голубо'й stressed -ой/-ая/-ое/-ые
+const COLOR_AGREE = [["маши'на", "f", "кра'сн"], ["дом", "m", "бе'л"], ["вино'", "n", "бе'л"], ["ро'за", "f", "жёлт"], ["чай", "m", "зелён"], ["не'бо", "n", "голуб"], ["часы'", "p", "чёрн"],
+  ["ко'шка", "f", "се'р"], ["мо'ре", "n", "си'н"], ["стол", "m", "кори'чнев"], ["ру'чка", "f", "фиоле'тов"], ["го'ры", "p", "си'н"]];
+const ENDS = { hard: { m: "ый", f: "ая", n: "ое", p: "ые" }, soft: { m: "ий", f: "яя", n: "ее", p: "ие" }, stressed: { m: "о'й", f: "а'я", n: "о'е", p: "ы'е" } };
+const colorForm = (stem, g) => stem + ENDS[stem === "си'н" ? "soft" : stem === "голуб" ? "stressed" : "hard"][g];
+const GENDER_WHY = { m: "masculino (consoante)", f: "feminino (-а)", n: "neutro (-о / -е)", p: "plural" };
+const COLOR_BUILD = [["Vinho tinto, por favor.", "Кра'сное вино', пожа'луйста.", "кра'сный"], ["Tenho uma gata preta.", "У меня' есть чёрная ко'шка.", "чёрный"],
+  ["Que carro? O vermelho.", "Кака'я маши'на? Кра'сная.", "Како'й"], ["O céu está azul.", "Не'бо голубо'е.", "голубо'й"], ["Chá verde.", "Зелёный чай.", "зелёная"]];
+function poolColors() {
+  const n = COLORS.length, items = [];
+  COLORS.forEach(([pic, w, pt], i) => {
+    const ds = [3, 6, 9].map(k => COLORS[(i + k) % n][1]);
+    items.push({ t: "pick", pic, ask: "Que cor é esta?", opts: [w, ...ds], sayAfter: strip(w), why: `${w} — ${pt}` });
+    items.push({ t: "pick", ask: `Como se diz «${pt}»?`, opts: [w, ...[2, 5].map(k => COLORS[(i + k) % n][1])], sayAfter: strip(w), why: "" });
+  });
+  COLOR_AGREE.forEach(([noun, g, stem]) => {
+    const a = colorForm(stem, g), others = ["m", "f", "n", "p"].filter(x => x !== g).slice(0, 2).map(x => colorForm(stem, x));
+    items.push({ t: "pick", ask: "Escolhe a forma certa da cor", q: `… ${noun}`, opts: [a, ...others], sayAfter: strip(`${a} ${noun}`), why: `${noun} é ${GENDER_WHY[g]} → ${a}` });
+  });
+  items.push(...COLOR_BUILD.map(([pt, target, extra]) => ({ t: "build", ask: pt, target, extra, say: strip(target), why: "" })));
+  return items;
+}
+const COMPASS = [["⬆️", "се'вер", "norte", "на се'вере"], ["⬇️", "юг", "sul", "на ю'ге"], ["➡️", "восто'к", "leste", "на восто'ке"], ["⬅️", "за'пад", "oeste", "на за'паде"]];
+const COMPASS_ADJ = [["… по'люс (Polo Norte)", "Се'верный", ["Ю'жный", "Восто'чный"]], ["… Аме'рика (América do Sul)", "Ю'жная", ["Се'верная", "За'падная"]],
+  ["… Евро'па (Europa de Leste)", "Восто'чная", ["За'падная", "Ю'жная"]], ["… Евро'па (Europa Ocidental)", "За'падная", ["Восто'чная", "Се'верная"]], ["… Аме'рика (América do Norte)", "Се'верная", ["Ю'жная", "Восто'чная"]]];
+const COMPASS_WHERE = [["Москва' на … Росси'и. (oeste)", "за'паде"], ["Португа'лия на … Евро'пы. (oeste)", "за'паде"], ["Со'лнце встаёт на … (leste)", "восто'ке"], ["Мы бы'ли на … (sul)", "ю'ге"], ["Бе'лые медве'ди живу'т на … (norte)", "се'вере"]];
+const COMPASS_BUILD = [["No norte está frio.", "На се'вере хо'лодно.", "се'вер"], ["Estivemos no sul.", "Мы бы'ли на ю'ге.", "юг"], ["O sol nasce a leste.", "Со'лнце встаёт на восто'ке.", "в"], ["Moscovo fica no oeste da Rússia.", "Москва' на за'паде Росси'и.", "за'пад"]];
+function poolCompass() {
+  const items = [], words = COMPASS.map(c => c[1]), wheres = COMPASS.map(c => c[3]);
+  COMPASS.forEach(([pic, w, pt, where]) => {
+    items.push({ t: "pick", pic, ask: "Que direção é esta?", opts: [w, ...words.filter(x => x !== w)], sayAfter: strip(w), why: `${w} — ${pt}` });
+    items.push({ t: "pick", ask: `Como se diz «${pt}»?`, opts: [w, ...words.filter(x => x !== w).slice(0, 2)], sayAfter: strip(w), why: "" });
+    items.push({ t: "pick", ask: `Como se diz «no ${pt}»?`, opts: [where, w, ...wheres.filter(x => x !== where).slice(0, 1)], sayAfter: strip(where), why: `${w} → ${where}: preposicional com на (-е)` });
+    items.push({ t: "pick", listen: 1, ask: "O que ouviste?", say: strip(where), opts: [where, ...wheres.filter(x => x !== where)], why: `${where} — no ${pt}` });
+  });
+  COMPASS_ADJ.forEach(([q, a, wrong]) => items.push({ t: "pick", ask: "Escolhe a palavra certa", q, opts: [a, ...wrong], sayAfter: strip(q.replace("…", a).replace(/\s*\(.*\)/, "")), why: "" }));
+  COMPASS_WHERE.forEach(([q, a]) => { const forms = ["се'вере", "ю'ге", "восто'ке", "за'паде"];
+    items.push({ t: "pick", ask: "Completa a frase", q, opts: [a, ...forms.filter(x => x !== a).slice(0, 2)], sayAfter: strip(q.replace("…", a).replace(/\s*\(.*\)/, "")), why: "Depois de «на» usa-se o preposicional: -е." }); });
+  items.push(...COMPASS_BUILD.map(([pt, target, extra]) => ({ t: "build", ask: pt, target, extra, say: strip(target), why: "" })));
+  return items;
+}
 const EXERCISES = [
   { id: "pics", glyph: "Что?", title: "Что это? Imagens", scene: "Vês uma imagem e respondes: «Это…», «Да, это…», «Нет, это не…», «… или …?».", pool: poolPics },
   { id: "listen", glyph: "Слух", title: "Ouvir", scene: "Ouves e escolhes o que foi dito: полка ou полька? брат ou брать? Que número?", pool: poolListen },
@@ -949,6 +1125,11 @@ const EXERCISES = [
   { id: "places", glyph: "Пляж", title: "Lugares e coisas", scene: "Пляж, остров, горы… Imagens, справа ou слева?, правый ou правая?, ouvir e construir frases.", pool: poolPlaces },
   { id: "past", glyph: "Вчера", title: "Ontem e o tempo", scene: "«Что ты делал вчера?» «Я был на боксе.» Passado em -л/-ла, o tempo, ouvir e construir frases.", pool: poolPast },
   { id: "byl", glyph: "Было", title: "Был, была, было, были", scene: "Она была, оно было, всё было, они были: escolhe a forma, reconhece o género, ouve a diferença e constrói frases.", pool: poolByl },
+  { id: "nom", glyph: "Кто?", title: "Номинатив (Кто? Что?)", scene: "Кто? ou Что?, o sujeito na forma do dicionário e frases para construir.", pool: poolNom },
+  { id: "acc", glyph: "Кого?", title: "Аккузатив (Кого? Что?)", scene: "Я вижу машину, я люблю маму, я вижу брата: escolhe a forma, Кого? ou Что? e constrói frases.", pool: poolAcc },
+  { id: "prep", glyph: "Где?", title: "Препозитив (Где?)", scene: "В Москве, на пляже, в школе: escolhe a forma, в ou на? e constrói frases.", pool: poolPrep },
+  { id: "colors", glyph: "Цвет", title: "Цвета (cores)", scene: "Vês uma cor e dizes o nome, e escolhes a forma certa: красный дом, красная машина, красное вино.", pool: poolColors },
+  { id: "compass", glyph: "С·Ю", title: "Север, юг, восток, запад", scene: "Setas e pontos cardeais, на севере / на юге, Северная или Южная? e frases para construir.", pool: poolCompass },
 ];
 EXERCISES.forEach(e => { e.items = e.pool(); });
 
@@ -968,6 +1149,7 @@ let db = null, progressRef = null, syncState = "local", saveTimer = null, writin
 function save() {
   S.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (window.AZSYNC && window.AZSYNC.schedule) window.AZSYNC.schedule();
   if (!progressRef) return;
   dirty = true;
   clearTimeout(saveTimer);
@@ -982,6 +1164,36 @@ async function flush() {
   if (dirty) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 3000); }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
+// Combine progress from two devices without losing either side:
+// each card keeps its most recent version (by c.u), daily counts and best scores take the max,
+// settings come from the newer copy, and a reset ("Recomeçar do zero") wins over anything older.
+function mergeProgress(a, b) {
+  a = a || {}; b = b || {};
+  const d = defaults();
+  const resetAt = Math.max(a.resetAt || 0, b.resetAt || 0);
+  const newer = (b.updated || 0) > (a.updated || 0) ? b : a;
+  const cards = {};
+  for (const src of [a.cards || {}, b.cards || {}]) for (const [id, c] of Object.entries(src)) {
+    if ((c.u || 0) < resetAt) continue;
+    if (!cards[id] || (c.u || 0) > (cards[id].u || 0)) cards[id] = c;
+  }
+  const da = a.day || d.day, db_ = b.day || d.day;
+  const day = da.d === db_.d ? { d: da.d, n: Math.max(da.n || 0, db_.n || 0) } : (da.d > db_.d ? da : db_);
+  const ex = {};
+  for (const src of [a, b]) if ((src.updated || 0) >= resetAt) for (const [k, v] of Object.entries(src.ex || {})) ex[k] = Math.max(ex[k] || 0, v);
+  return { ...d, v: 1, cards, day, ex, settings: { ...d.settings, ...(newer.settings || {}) }, updated: Math.max(a.updated || 0, b.updated || 0), resetAt };
+}
+// Hooks used by sync.js (only loaded on the GitHub Pages version).
+window.AZ = {
+  get state() { return S; },
+  applyRemote(remote) {
+    S = mergeProgress(S, remote);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (["home", "deck", "settings"].includes(view.name)) render();
+  },
+  refresh() { if (view.name === "settings") render(); },
+};
 
 async function connectCloud() {
   try {
@@ -1017,6 +1229,7 @@ function grade(id, g) {
   if (g === 0) { c.r = 0; c.iv = 0; c.l++; c.ef = Math.max(1.3, c.ef - 0.2); c.due = t; }
   else if (g === 1) { c.iv = Math.max(1, Math.round(c.iv * 1.2)); c.ef = Math.max(1.3, c.ef - 0.15); c.r++; c.due = t + c.iv; }
   else { c.iv = c.r === 0 ? 1 : c.r === 1 ? 3 : Math.round(c.iv * c.ef); c.ef = Math.min(3, c.ef + 0.05); c.r++; c.due = t + c.iv; }
+  c.u = Date.now();
   S.cards[id] = c;
   save();
 }
@@ -1111,7 +1324,7 @@ function renderHome() {
   const queue = buildReview(DECKS).length;
   const totalSeen = Object.keys(S.cards).length;
   let headline, sub;
-  if (totalSeen === 0) { headline = "Начнём! Vamos começar."; sub = `Hoje: ${Math.min(nl, 10)} palavras novas. Começa pelo alfabeto ou escolhe um tema abaixo.`; }
+  if (totalSeen === 0) { headline = "Начнём! Vamos começar."; sub = `Hoje: ${Math.min(nl, 10)} palavras novas. Escolhe um tema abaixo.`; }
   else if (dueAll) { headline = `${dueAll} para rever`; sub = `${nl} novas ainda disponíveis hoje · ${totalSeen} palavras já vistas`; }
   else { headline = "Tudo em dia"; sub = `${nl} novas disponíveis hoje · ${totalSeen} palavras já vistas`; }
   $app.innerHTML = `<div class="view">
@@ -1426,7 +1639,40 @@ function renderDone() {
 
 // ---------- Settings ----------
 let confirmReset = false;
+function accountRow() {
+  const A = window.AZSYNC;
+  if (!A && !window.AZSYNC_EXPECTED) return "";
+  if (!A) return `<div class="row"><div class="lbl">Conta</div><div class="desc" style="margin-top:0">A carregar… (precisa de internet)</div></div>`;
+  if (!A.available) return `<div class="row"><div class="lbl">Conta</div><div class="desc" style="margin-top:0">${esc(A.reason || "A sincronização entre dispositivos não está disponível.")}</div></div>`;
+  if (A.user) return `<div class="row"><div class="lbl">Conta</div>
+    <div class="desc" style="margin-top:0">Ligado como <b>${esc(A.user.email || "conta Google")}</b>. O progresso sincroniza entre todos os dispositivos onde entrares com esta conta.</div>
+    <div class="note">${esc(A.status || "")}</div>
+    <button class="btn outline" id="accOut">Terminar sessão</button></div>`;
+  return `<div class="row"><div class="lbl">Conta</div>
+    <div class="desc" style="margin-top:0">Entra para guardar o progresso na tua conta e usá-lo no telemóvel e no computador.</div>
+    <button class="btn outline" id="accGoogle">Entrar com Google</button>
+    <form class="acc" id="accForm" autocomplete="on">
+      <input id="accEmail" type="email" inputmode="email" autocomplete="username" placeholder="Email" required>
+      <input id="accPw" type="password" autocomplete="current-password" placeholder="Palavra-passe (6+ caracteres)" required minlength="6">
+      <div class="actions"><button class="btn primary" type="submit" id="accIn">Entrar</button><button class="btn ghost" type="button" id="accNew">Criar conta</button></div>
+      <button class="linkbtn" type="button" id="accReset">Esqueci-me da palavra-passe</button>
+    </form>
+    ${A.error ? `<div class="desc danger" role="alert">${esc(A.error)}</div>` : ""}${A.info ? `<div class="desc" role="status">${esc(A.info)}</div>` : ""}
+  </div>`;
+}
+function wireAccount() {
+  const A = window.AZSYNC; if (!A || !A.available) return;
+  const $ = id => document.getElementById(id);
+  if ($("accOut")) $("accOut").onclick = () => A.signOut();
+  if (!$("accForm")) return;
+  const vals = () => [$("accEmail").value.trim(), $("accPw").value];
+  $("accGoogle").onclick = () => A.signInGoogle();
+  $("accForm").onsubmit = e => { e.preventDefault(); A.signInEmail(...vals()); };
+  $("accNew").onclick = () => { if ($("accForm").reportValidity()) A.signUpEmail(...vals()); };
+  $("accReset").onclick = () => A.resetPassword(vals()[0]);
+}
 function renderSettings() {
+  const keepEmail = document.getElementById("accEmail")?.value, keepPw = document.getElementById("accPw")?.value;
   setHeader("Definições", true);
   const s = S.settings;
   const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([val, lab]) => `<button data-k="${key}" data-v="${val}" aria-pressed="${String(s[key]) === String(val)}">${lab}</button>`).join("")}</div>`;
@@ -1439,8 +1685,9 @@ function renderSettings() {
     <div class="row"><label class="switch"><span class="lbl">Ler em voz alta automaticamente</span><input type="checkbox" id="optAuto" ${s.auto ? "checked" : ""}></label>
       <div class="desc">${voiceNote}</div>
       <button class="btn outline" id="testV">${SPK} Testar: Здравствуйте!</button></div>
+    ${accountRow()}
     <div class="row"><div class="lbl">Progresso</div>
-      <div class="desc" style="margin-top:0">${syncState === "cloud" ? "Guardado na tua conta Claude e neste dispositivo." : "Guardado neste dispositivo."} ${Object.keys(S.cards).length} palavras vistas.</div>
+      <div class="desc" style="margin-top:0">${window.AZSYNC && window.AZSYNC.user ? "Guardado na tua conta e neste dispositivo." : syncState === "cloud" ? "Guardado na tua conta Claude e neste dispositivo." : "Guardado neste dispositivo."} ${Object.keys(S.cards).length} palavras vistas.</div>
       ${confirmReset ? `<div class="desc danger" style="margin-top:0">Apagar todo o progresso? Não dá para desfazer.</div>
         <div class="actions"><button class="btn outline" id="rNo">Cancelar</button><button class="btn g0" id="rYes">Apagar</button></div>`
         : `<button class="btn outline danger" id="reset">Recomeçar do zero</button>`}
@@ -1450,15 +1697,19 @@ function renderSettings() {
   document.getElementById("optTr").onchange = e => { s.tr = e.target.checked; save(); };
   document.getElementById("optAuto").onchange = e => { s.auto = e.target.checked; save(); };
   document.getElementById("testV").onclick = () => speak(CARDS["travel:здравствуйте"].say);
+  if (keepEmail && document.getElementById("accEmail")) document.getElementById("accEmail").value = keepEmail;
+  if (keepPw && document.getElementById("accPw")) document.getElementById("accPw").value = keepPw;
+  wireAccount();
   const r = document.getElementById("reset"); if (r) r.onclick = () => { confirmReset = true; render(); };
   const rn = document.getElementById("rNo"); if (rn) rn.onclick = () => { confirmReset = false; render(); };
-  const ry = document.getElementById("rYes"); if (ry) ry.onclick = () => { confirmReset = false; const keep = S.settings; S = defaults(); S.settings = keep; save(); toast("Progresso apagado."); render(); };
+  const ry = document.getElementById("rYes"); if (ry) ry.onclick = () => { confirmReset = false; const keep = S.settings; S = defaults(); S.settings = keep; S.resetAt = Date.now(); save(); toast("Progresso apagado."); render(); };
 }
 
 render();
 connectCloud();
 </script>
 
+<script type="module" src="sync.js"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
