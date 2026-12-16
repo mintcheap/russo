@@ -14,7 +14,7 @@ Flashcards for learning basic Russian from European Portuguese (pt-PT), built as
 - Recorded Russian audio for every card (normal and slow).
 - Quiz: multiple choice, and typing (accents optional; Russian answers accepted in Cyrillic or in the transliteration shown).
 - Portuguese-friendly transliteration: "ch" as in *chave* (ш), "j" as in *já* (ж), unstressed о written as "a" and unstressed е as "i", stressed vowel in bold.
-- Works offline after the first visit (audio is cached as you hear it).
+- Works offline after the first visit. Sounds are saved as you hear them, or all at once (about 11 MB) with Settings → Usar offline.
 
 ## Install on iPhone
 1. Open https://mintcheap.github.io/russo/ in **Safari**.
@@ -42,7 +42,7 @@ Each line is `russian | português | example (optional) | transliteration overri
 Put `'` after the stressed vowel (`молоко'`). Card progress is keyed by deck + Russian text, so changing a Russian word resets that one card.
 
 After editing: `node build-site.js`, then commit and push; GitHub Pages updates in about a minute.
-Bump `CACHE` in `sw.js` (e.g. `azbuka-v2`) when you change audio files, so phones fetch the new ones.
+New audio files need nothing extra. If you re-record existing ones, bump the audio cache name in both `sw.js` (`AUDIO`) and `app.html` (`AUDIO_CACHE`), so phones fetch them again; users then download the sounds again.
 
 ## Audio
 Each phrase has a recorded MP3 in `audio/` (Microsoft neural voice ru-RU-SvetlanaNeural, made with the `edge-tts` Python package). File names are a hash of the spoken text. After adding words:

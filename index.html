@@ -1654,6 +1654,60 @@ function renderDone() {
 
 // ---------- Settings ----------
 let confirmReset = false;
+// Offline audio: saves every recording in the cache that sw.js plays from.
+const AUDIO_CACHE = "azbuka-audio-v1";
+const canOffline = () => !!window.AZSYNC_EXPECTED && "caches" in window && "serviceWorker" in navigator;
+const offline = { busy: false, have: null, failed: false };
+const audioUrls = [...new Set([...Object.values(CARDS).map(c => c.say), ...EXERCISES.flatMap(e => e.items.flatMap(it => [it.say, it.sayAfter]))]
+  .filter(s => s && /[а-яё]/i.test(s)).map(s => new URL("audio/" + audioKey(s) + ".mp3", location.href).href))];
+async function missingAudio() {
+  const have = new Set((await (await caches.open(AUDIO_CACHE)).keys()).map(r => r.url));
+  const missing = audioUrls.filter(u => !have.has(u));
+  offline.have = audioUrls.length - missing.length;
+  return missing;
+}
+function offlineHtml() {
+  const n = audioUrls.length, have = offline.have;
+  if (have === null) return `<div class="desc" style="margin-top:0">A verificar…</div>`;
+  if (have >= n) return `<div class="desc" style="margin-top:0" role="status">Pronto: os ${n} sons estão guardados neste dispositivo.</div>`;
+  return `<div class="desc" style="margin-top:0">Guarda todos os sons neste dispositivo (cerca de 11 MB) para ouvires as palavras sem internet.</div>
+    ${offline.failed ? `<div class="desc danger" role="alert">Faltam ${n - have} sons. Confirma a ligação à internet e tenta outra vez.</div>` : ""}
+    ${offline.busy || have ? `<div class="meter"><i class="m1" style="width:${have / n * 100}%"></i></div><div class="note">${have} de ${n} sons guardados</div>` : ""}
+    <button class="btn outline" id="offGet" ${offline.busy ? "disabled" : ""}>${offline.busy ? "A descarregar…" : have ? "Continuar a descarregar" : "Descarregar para usar offline"}</button>`;
+}
+function paintOffline() {
+  const box = document.getElementById("offBox"); if (!box) return;
+  box.innerHTML = offlineHtml();
+  const b = document.getElementById("offGet"); if (b) b.onclick = downloadAudio;
+}
+async function checkOffline() {
+  if (!canOffline() || offline.busy) return;
+  try { await missingAudio(); } catch (e) { offline.have = 0; }
+  paintOffline();
+}
+async function downloadAudio() {
+  if (offline.busy) return;
+  offline.busy = true; offline.failed = false; paintOffline();
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const todo = await missingAudio(), cache = await caches.open(AUDIO_CACHE);
+    let errors = 0;
+    const worker = async () => {
+      while (todo.length && errors < 10) {
+        const url = todo.pop();
+        try {
+          const res = await fetch(url); if (res.status !== 200) throw new Error(res.status);
+          await cache.put(url, res); offline.have++;
+        } catch (e) { errors++; }
+        paintOffline();
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    offline.failed = (await missingAudio()).length > 0;
+  } catch (e) { offline.failed = true; }
+  offline.busy = false; paintOffline();
+  if (!offline.failed) toast("Sons guardados para usar offline.");
+}
 function accountRow() {
   const A = window.AZSYNC;
   if (!A && !window.AZSYNC_EXPECTED) return "";
@@ -1700,6 +1754,7 @@ function renderSettings() {
     <div class="row"><label class="switch"><span class="lbl">Ler em voz alta automaticamente</span><input type="checkbox" id="optAuto" ${s.auto ? "checked" : ""}></label>
       <div class="desc">${voiceNote}</div>
       <button class="btn outline" id="testV">${SPK} Testar: Здравствуйте!</button></div>
+    ${canOffline() ? `<div class="row"><div class="lbl">Usar offline</div><div id="offBox" style="display:grid;gap:10px"></div></div>` : ""}
     ${accountRow()}
     <div class="row"><div class="lbl">Progresso</div>
       <div class="desc" style="margin-top:0">${window.AZSYNC && window.AZSYNC.user ? "Guardado na tua conta e neste dispositivo." : syncState === "cloud" ? "Guardado na tua conta Claude e neste dispositivo." : "Guardado neste dispositivo."} ${Object.keys(S.cards).length} palavras vistas.</div>
@@ -1715,6 +1770,7 @@ function renderSettings() {
   if (keepEmail && document.getElementById("accEmail")) document.getElementById("accEmail").value = keepEmail;
   if (keepPw && document.getElementById("accPw")) document.getElementById("accPw").value = keepPw;
   wireAccount();
+  paintOffline(); checkOffline();
   const r = document.getElementById("reset"); if (r) r.onclick = () => { confirmReset = true; render(); };
   const rn = document.getElementById("rNo"); if (rn) rn.onclick = () => { confirmReset = false; render(); };
   const ry = document.getElementById("rYes"); if (ry) ry.onclick = () => { confirmReset = false; const keep = S.settings; S = defaults(); S.settings = keep; S.resetAt = Date.now(); save(); toast("Progresso apagado."); render(); };
